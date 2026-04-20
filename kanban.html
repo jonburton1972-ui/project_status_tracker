@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burto's AI Project Status</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary:    #0d0d1a;
+    --bg-secondary:  #13132b;
+    --bg-card:       #1a1a35;
+    --bg-card-hover: #21213f;
+    --text-primary:  #e8e8f8;
+    --text-secondary:#9898c0;
+    --text-muted:    #5858a0;
+    --border:        #26264a;
+    --col-0: #7c3aed;
+    --col-1: #d97706;
+    --col-2: #2563eb;
+    --col-3: #64748b;
+    --col-4: #dc2626;
+    --col-5: #06b6d4;
+    --col-6: #059669;
+    --accent: #6366f1;
+    --pri-1: #eab308;
+    --pri-2: #f97316;
+    --pri-3: #22c55e;
+    --pri-4: #3b82f6;
+    --pri-5: #a855f7;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+
+  .app-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .app-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: linear-gradient(135deg, #a78bfa, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .app-title-input {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--accent);
+    color: #a78bfa;
+    outline: none;
+    font-family: inherit;
+    width: 320px;
+    padding: 2px 4px;
+  }
+
+  .btn-title-edit {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    line-height: 1;
+  }
+
+  .app-title-wrap:hover .btn-title-edit { opacity: 1; }
+  .btn-title-edit:hover { color: var(--text-primary); }
+
+  .app-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .project-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  /* Secondary header buttons (Import / Export) */
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+  }
+
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.3px;
+    transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.35);
+  }
+
+  .btn-add:hover {
+    background: #4f52e0;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 18px rgba(99,102,241,0.5);
+  }
+
+  /* ── Board ── */
+  .board-wrap {
+    padding: 20px 24px 40px;
+    min-width: 1400px;
+  }
+
+  /* HIGH: frozen label column — grid is now 180px + 6 equal cols */
+  .board-header {
+    display: grid;
+    grid-template-columns: 180px repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+    position: sticky;
+    top: 58px;
+    z-index: 50;
+    padding: 6px 0 4px;
+    background: var(--bg-primary);
+  }
+
+  /* "Projects" header cell above the label column */
+  .col-header-label {
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+  }
+
+  .col-header {
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+  }
+
+  .col-header.c0 { background: var(--col-0); }
+  .col-header.c1 { background: var(--col-1); }
+  .col-header.c2 { background: var(--col-2); }
+  .col-header.c3 { background: var(--col-3); }
+  .col-header.c4 { background: var(--col-4); }
+  .col-header.c5 { background: var(--col-5); }
+  .col-header.c6 { background: var(--col-6); }
+
+  /* LOW: hide zero badges — JS sets display:none when count=0 */
+  .col-badge {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  /* ── Project rows ── */
+  .project-rows { display: flex; flex-direction: column; gap: 6px; }
+
+  .project-row {
+    display: grid;
+    grid-template-columns: 180px repeat(7, 1fr);
+    gap: 8px;
+    min-height: 170px;
+  }
+
+  /* HIGH: row label — shows project name + reorder buttons */
+  .row-label {
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 12px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 170px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Priority colour strip — same pattern as card stage strip */
+  .row-label::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 8px 0 0 8px;
+    background: transparent;
+    transition: background 0.2s;
+  }
+
+  .row-label.pri-1::before { background: var(--pri-1); }
+  .row-label.pri-2::before { background: var(--pri-2); }
+  .row-label.pri-3::before { background: var(--pri-3); }
+  .row-label.pri-4::before { background: var(--pri-4); }
+  .row-label.pri-5::before { background: var(--pri-5); }
+
+  /* Priority badge button */
+  .priority-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .priority-btn:hover { border-style: solid; color: var(--text-primary); }
+
+  .priority-btn.p1 { background: var(--pri-1); border-color: var(--pri-1); border-style: solid; color: #1a1a00; }
+  .priority-btn.p2 { background: var(--pri-2); border-color: var(--pri-2); border-style: solid; color: #fff; }
+  .priority-btn.p3 { background: var(--pri-3); border-color: var(--pri-3); border-style: solid; color: #fff; }
+  .priority-btn.p4 { background: var(--pri-4); border-color: var(--pri-4); border-style: solid; color: #fff; }
+  .priority-btn.p5 { background: var(--pri-5); border-color: var(--pri-5); border-style: solid; color: #fff; }
+
+  .row-label-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.45;
+    word-break: break-word;
+    flex: 1;
+  }
+
+  /* MEDIUM: row reorder controls */
+  .row-reorder {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  .btn-order {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s;
+    user-select: none;
+  }
+
+  .btn-order:hover:not(:disabled) {
+    background: rgba(255,255,255,0.1);
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
+  }
+
+  .btn-order:disabled { opacity: 0.18; cursor: default; }
+
+  /* LOW: drop zones — transparent border by default, dashes only during drag */
+  .drop-zone {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    min-height: 170px;
+    padding: 5px;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  body.is-dragging .drop-zone.drag-valid {
+    border: 1px dashed rgba(99,102,241,0.35);
+  }
+
+  body.is-dragging .drop-zone.drag-over {
+    border: 1px solid var(--accent);
+    background: rgba(99,102,241,0.08);
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--bg-card);
+    border-radius: 7px;
+    padding: 13px 13px 11px;
+    cursor: grab;
+    border: 1px solid var(--border);
+    height: 100%;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    position: relative;
+    /* LOW: overflow: hidden removed — cards now grow with content */
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 7px 0 0 7px;
+  }
+
+  .card.stage-0::before { background: var(--col-0); }
+  .card.stage-1::before { background: var(--col-1); }
+  .card.stage-2::before { background: var(--col-2); }
+  .card.stage-3::before { background: var(--col-3); }
+  .card.stage-4::before { background: var(--col-4); }
+  .card.stage-5::before { background: var(--col-5); }
+  .card.stage-6::before { background: var(--col-6); }
+
+  .card:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(99,102,241,0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  }
+
+  .card.dragging { opacity: 0.45; cursor: grabbing; transform: none; }
+
+  /* LOW: wider gap between edit and delete — reduces misclick risk */
+  .card-actions {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .card:hover .card-actions { opacity: 1; }
+
+  .card-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s;
+  }
+
+  .card-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+  .card-btn.del:hover { background: rgba(220,38,38,0.15); border-color: #dc2626; color: #ef4444; }
+
+  /* MEDIUM: drag handle — ⠿ icon, faint until hover */
+  .drag-handle {
+    display: inline-block;
+    color: var(--text-muted);
+    opacity: 0.3;
+    margin-right: 5px;
+    font-size: 14px;
+    line-height: 1;
+    transition: opacity 0.15s;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .card:hover .drag-handle { opacity: 0.65; }
+
+  .card-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    padding-right: 52px;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .card-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1px 0;
+  }
+
+  .card-field { display: flex; flex-direction: column; gap: 2px; }
+
+  .card-lbl {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .card-val {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+  }
+
+  .card-notes {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.4;
+    border-left: 2px solid var(--border);
+    padding-left: 6px;
+    margin-top: 2px;
+  }
+
+  .progress-wrap { display: flex; flex-direction: column; gap: 4px; }
+
+  .progress-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .progress-pct {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .progress-bar {
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 72px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-icon  { font-size: 46px; margin-bottom: 14px; }
+  .empty-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
+  .empty-sub   { font-size: 13px; }
+
+  /* ── Row separator ── */
+  .row-sep {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 1px 0;
+  }
+
+  /* ── Modal ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(5px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 500px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 30px;
+    transform: translateY(18px);
+    transition: transform 0.2s;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  .overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--text-primary);
+  }
+
+  .form-grp { margin-bottom: 15px; }
+
+  .form-lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+
+  .form-inp, .form-ta, .form-sel {
+    width: 100%;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-inp:focus, .form-ta:focus, .form-sel:focus { border-color: var(--accent); }
+  .form-inp.err { border-color: #dc2626; }
+
+  .form-ta { resize: vertical; min-height: 76px; }
+  .form-sel option { background: var(--bg-secondary); }
+
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .range-row input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 4px;
+  }
+
+  .range-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .btn-cancel:hover { border-color: var(--text-secondary); }
+
+  .btn-save {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    padding: 9px 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+    box-shadow: 0 2px 10px rgba(99,102,241,0.3);
+  }
+
+  .btn-save:hover { background: #4f52e0; transform: translateY(-1px); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 13px;
+    color: var(--text-primary);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    z-index: 300;
+    transform: translateY(16px);
+    opacity: 0;
+    transition: all 0.22s;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ── App Header ── -->
+<header class="app-header">
+  <div>
+    <div class="app-title-wrap">
+      <div class="app-title" id="app-title"></div>
+      <button class="btn-title-edit" onclick="startTitleEdit()" title="Edit board name">✏</button>
+    </div>
+    <div class="app-meta">Visual pipeline — one row per project</div>
+  </div>
+  <div class="header-right">
+    <span class="project-count" id="proj-count"></span>
+    <button class="btn-secondary" onclick="importTrigger()" title="Restore from JSON backup">↑ Import</button>
+    <button class="btn-secondary" onclick="exportData()"   title="Save backup as JSON file">↓ Export</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn-add" onclick="openModal()">＋ Add Project</button>
+  </div>
+</header>
+
+<!-- ── Board ── -->
+<div class="board-wrap">
+  <div class="board-header">
+    <div class="col-header-label">Projects</div>
+    <div class="col-header c0">💡 Idea         <span class="col-badge" id="cnt-0"></span></div>
+    <div class="col-header c1">📋 Planning     <span class="col-badge" id="cnt-1"></span></div>
+    <div class="col-header c2">⚡ In Dev        <span class="col-badge" id="cnt-2"></span></div>
+    <div class="col-header c3">⏸ On Hold       <span class="col-badge" id="cnt-3"></span></div>
+    <div class="col-header c4">🧪 QA Testing   <span class="col-badge" id="cnt-4"></span></div>
+    <div class="col-header c5">✍ Sign Off      <span class="col-badge" id="cnt-5"></span></div>
+    <div class="col-header c6">✅ Done         <span class="col-badge" id="cnt-6"></span></div>
+  </div>
+
+  <div class="project-rows" id="project-rows"></div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── Modal ── -->
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add New Project</div>
+    <input type="hidden" id="edit-id">
+
+    <div class="form-grp">
+      <label class="form-lbl">Project Name *</label>
+      <input class="form-inp" id="f-name" placeholder="Enter project name…">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Description</label>
+      <textarea class="form-ta" id="f-desc" placeholder="What is this project about?"></textarea>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Current State</label>
+      <input class="form-inp" id="f-state" placeholder="Where things stand right now…">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Next Action</label>
+      <input class="form-inp" id="f-next" placeholder="The very next step to take…">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Progress</label>
+      <div class="range-row">
+        <input type="range" id="f-pct" min="0" max="100" value="0"
+               oninput="document.getElementById('rval').textContent=this.value+'%'">
+        <span class="range-val" id="rval">0%</span>
+      </div>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Stage</label>
+      <select class="form-sel" id="f-stage">
+        <option value="0">💡 Idea</option>
+        <option value="1">📋 Planning</option>
+        <option value="2">⚡ In Dev</option>
+        <option value="3">⏸ On Hold</option>
+        <option value="4">🧪 QA Testing</option>
+        <option value="5">✍ Sign Off</option>
+        <option value="6">✅ Done</option>
+      </select>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Notes</label>
+      <textarea class="form-ta" id="f-notes" placeholder="Additional notes, links, context…"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save"   onclick="saveProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────
+const STORAGE_KEY    = 'kanban-v1';
+const STAGE_COUNT    = 7;
+const MIGRATE_KEY    = 'kanban-migrated-v2';
+// Old 6-col → new 7-col stage mapping: Idea,Planning,InDev,OnHold,QATesting,SignOff,Done
+// Old: 0=Idea 1=Planning 2=InProgress 3=InReview 4=Testing 5=Done
+// New: 0=Idea 1=Planning 2=InDev      3=OnHold   4=QATesting 5=SignOff 6=Done
+const STAGE_MIGRATION = [0, 1, 2, 5, 4, 6];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let projects = [];
+let dragId   = null;
+
+// ── Persistence ────────────────────────────────────────────────────────────
+function load() {
+  try { projects = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { projects = []; }
+
+  // One-time migration: remap old 6-column stage indices to new 7-column layout
+  if (!localStorage.getItem(MIGRATE_KEY) && projects.length) {
+    projects = projects.map(p => ({
+      ...p,
+      stage: STAGE_MIGRATION[p.stage] ?? p.stage
+    }));
+    save();
+    localStorage.setItem(MIGRATE_KEY, '1');
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// ── HIGH: Export / Import ──────────────────────────────────────────────────
+function exportData() {
+  const json = JSON.stringify(projects, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `kanban-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`Exported ${projects.length} project${projects.length !== 1 ? 's' : ''}`);
+}
+
+function importTrigger() {
+  document.getElementById('import-file').value = '';
+  document.getElementById('import-file').click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error();
+      if (!confirm(`Import ${data.length} project(s)? This replaces your current board.`)) return;
+      projects = data;
+      save();
+      render();
+      toast(`Imported ${data.length} project${data.length !== 1 ? 's' : ''}`);
+    } catch {
+      alert('Could not read file — make sure it is a valid kanban backup JSON.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── Progress colour ────────────────────────────────────────────────────────
+function pctColor(p) {
+  if (p < 25) return '#dc2626';
+  if (p < 60) return '#d97706';
+  if (p < 90) return '#2563eb';
+  return '#059669';
+}
+
+// ── Sanitise HTML ──────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const container = document.getElementById('project-rows');
+  container.innerHTML = '';
+
+  // LOW: hide badges when count is zero
+  for (let s = 0; s < STAGE_COUNT; s++) {
+    const count = projects.filter(p => p.stage === s).length;
+    const el    = document.getElementById('cnt-' + s);
+    if (el) {
+      el.textContent    = count || '';
+      el.style.display  = count ? 'inline' : 'none';
+    }
+  }
+
+  const total = projects.length;
+  document.getElementById('proj-count').textContent =
+    total ? `${total} project${total > 1 ? 's' : ''}` : '';
+
+  if (total === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🗂️</div>
+        <div class="empty-title">No projects yet</div>
+        <div class="empty-sub">Click <strong>＋ Add Project</strong> to get started</div>
+      </div>`;
+    return;
+  }
+
+  projects.forEach((p, idx) => {
+    const row = document.createElement('div');
+    row.className   = 'project-row';
+    row.dataset.pid = p.id;
+
+    // HIGH: row label — frozen left column with project name + reorder arrows
+    const label = document.createElement('div');
+    label.className = `row-label${p.priority ? ' pri-' + p.priority : ''}`;
+    const priClass = p.priority ? ' p' + p.priority : '';
+    const priTitle = p.priority
+      ? `Priority ${p.priority} — click to advance, wraps back to clear`
+      : 'No priority — click to set (1=highest, 5=lowest)';
+    label.innerHTML = `
+      <div class="row-label-name">${esc(p.name)}</div>
+      <div class="row-reorder">
+        <button class="btn-order" onclick="moveUp('${p.id}')"
+          ${idx === 0 ? 'disabled' : ''} title="Move row up">↑</button>
+        <button class="btn-order" onclick="moveDown('${p.id}')"
+          ${idx === projects.length - 1 ? 'disabled' : ''} title="Move row down">↓</button>
+        <button class="priority-btn${priClass}" onclick="cyclePriority('${p.id}')"
+          title="${priTitle}">${p.priority || '★'}</button>
+      </div>`;
+    row.appendChild(label);
+
+    // 7 drop zones
+    for (let s = 0; s < STAGE_COUNT; s++) {
+      const zone = document.createElement('div');
+      zone.className    = 'drop-zone';
+      zone.dataset.stage = s;
+      zone.dataset.pid  = p.id;
+
+      zone.addEventListener('dragover',  onDragOver);
+      zone.addEventListener('dragleave', onDragLeave);
+      zone.addEventListener('drop',      onDrop);
+
+      if (p.stage === s) zone.appendChild(buildCard(p));
+      row.appendChild(zone);
+    }
+
+    container.appendChild(row);
+
+    if (idx < projects.length - 1) {
+      const sep = document.createElement('div');
+      sep.className = 'row-sep';
+      container.appendChild(sep);
+    }
+  });
+}
+
+function buildCard(p) {
+  const pct  = p.percentage ?? 0;
+  const card = document.createElement('div');
+  card.className    = `card stage-${p.stage}`;
+  card.draggable    = true;
+  card.dataset.pid  = p.id;
+  card.addEventListener('dragstart', onDragStart);
+  card.addEventListener('dragend',   onDragEnd);
+
+  const fields = [];
+
+  if (p.currentState) fields.push(`
+    <div class="card-field">
+      <div class="card-lbl">Current State</div>
+      <div class="card-val">${esc(p.currentState)}</div>
+    </div>`);
+
+  if (p.nextAction) fields.push(`
+    <div class="card-field">
+      <div class="card-lbl">Next Action</div>
+      <div class="card-val">${esc(p.nextAction)}</div>
+    </div>`);
+
+  card.innerHTML = `
+    <div class="card-actions">
+      <button class="card-btn"     onclick="openEdit('${p.id}')"   title="Edit">✏</button>
+      <button class="card-btn del" onclick="delProject('${p.id}')" title="Delete">✕</button>
+    </div>
+
+    <div class="card-name">
+      <span class="drag-handle" title="Drag to change stage">⠿</span>${esc(p.name)}
+    </div>
+
+    ${p.description ? `<div class="card-desc">${esc(p.description)}</div>` : ''}
+
+    ${(p.currentState || p.nextAction) ? '<hr class="card-divider">' : ''}
+
+    ${fields.join('')}
+
+    <div class="progress-wrap" style="margin-top:auto">
+      <div class="progress-hd">
+        <span class="card-lbl">Progress</span>
+        <span class="progress-pct">${pct}%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pct}%;background:${pctColor(pct)}"></div>
+      </div>
+    </div>
+
+    ${p.notes ? `<div class="card-notes">${esc(p.notes)}</div>` : ''}
+  `;
+
+  return card;
+}
+
+// ── Priority ───────────────────────────────────────────────────────────────
+function cyclePriority(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  p.priority = p.priority >= 5 ? null : (p.priority || 0) + 1;
+  save();
+  render();
+}
+
+// ── MEDIUM: Row reordering ─────────────────────────────────────────────────
+function moveUp(id) {
+  const idx = projects.findIndex(p => p.id === id);
+  if (idx <= 0) return;
+  [projects[idx - 1], projects[idx]] = [projects[idx], projects[idx - 1]];
+  save();
+  render();
+}
+
+function moveDown(id) {
+  const idx = projects.findIndex(p => p.id === id);
+  if (idx >= projects.length - 1) return;
+  [projects[idx], projects[idx + 1]] = [projects[idx + 1], projects[idx]];
+  save();
+  render();
+}
+
+// ── Drag & Drop ────────────────────────────────────────────────────────────
+function onDragStart(e) {
+  dragId = e.currentTarget.dataset.pid;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  // LOW: show dashes only during active drag
+  document.body.classList.add('is-dragging');
+  document.querySelectorAll(`.drop-zone[data-pid="${dragId}"]`)
+    .forEach(z => z.classList.add('drag-valid'));
+}
+
+function onDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  document.body.classList.remove('is-dragging');
+  document.querySelectorAll('.drop-zone.drag-valid, .drop-zone.drag-over')
+    .forEach(z => z.classList.remove('drag-valid', 'drag-over'));
+}
+
+function onDragOver(e) {
+  const zone = e.currentTarget;
+  if (zone.dataset.pid !== dragId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  zone.classList.add('drag-over');
+}
+
+function onDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function onDrop(e) {
+  e.preventDefault();
+  const zone = e.currentTarget;
+  zone.classList.remove('drag-over');
+  if (zone.dataset.pid !== dragId) return;
+
+  const newStage = parseInt(zone.dataset.stage);
+  const p = projects.find(x => x.id === dragId);
+  if (p && p.stage !== newStage) {
+    p.stage = newStage;
+    save();
+    render();
+  }
+}
+
+// ── Modal ──────────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modal-title').textContent = 'Add New Project';
+  document.getElementById('edit-id').value = '';
+  setForm({ name:'', description:'', currentState:'', nextAction:'', percentage:0, stage:0, notes:'' });
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-name').focus(), 120);
+}
+
+function openEdit(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-title').textContent = 'Edit Project';
+  document.getElementById('edit-id').value = id;
+  setForm(p);
+  document.getElementById('overlay').classList.add('open');
+}
+
+function setForm(p) {
+  document.getElementById('f-name').value      = p.name ?? '';
+  document.getElementById('f-desc').value      = p.description ?? '';
+  document.getElementById('f-state').value     = p.currentState ?? '';
+  document.getElementById('f-next').value      = p.nextAction ?? '';
+  document.getElementById('f-pct').value       = p.percentage ?? 0;
+  document.getElementById('rval').textContent  = (p.percentage ?? 0) + '%';
+  document.getElementById('f-stage').value     = p.stage ?? 0;
+  document.getElementById('f-notes').value     = p.notes ?? '';
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('f-name').classList.remove('err');
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+function saveProject() {
+  const nameEl = document.getElementById('f-name');
+  const name   = nameEl.value.trim();
+
+  if (!name) { nameEl.classList.add('err'); nameEl.focus(); return; }
+  nameEl.classList.remove('err');
+
+  const data = {
+    name,
+    description:  document.getElementById('f-desc').value.trim(),
+    currentState: document.getElementById('f-state').value.trim(),
+    nextAction:   document.getElementById('f-next').value.trim(),
+    percentage:   parseInt(document.getElementById('f-pct').value) || 0,
+    stage:        parseInt(document.getElementById('f-stage').value) || 0,
+    notes:        document.getElementById('f-notes').value.trim(),
+  };
+
+  const editId = document.getElementById('edit-id').value;
+  if (editId) {
+    const idx = projects.findIndex(p => p.id === editId);
+    if (idx >= 0) projects[idx] = { ...projects[idx], ...data };
+  } else {
+    projects.push({ id: uid(), ...data });
+  }
+
+  save();
+  closeModal();
+  render();
+}
+
+function delProject(id) {
+  if (!confirm('Delete this project? This cannot be undone.')) return;
+  projects = projects.filter(p => p.id !== id);
+  save();
+  render();
+}
+
+// ── Keyboard shortcuts ─────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && document.getElementById('overlay').classList.contains('open')) {
+    if (e.target.tagName !== 'TEXTAREA') saveProject();
+  }
+});
+
+// ── Board title ────────────────────────────────────────────────────────────
+const TITLE_KEY = 'kanban-title';
+const DEFAULT_TITLE = "Burto's AI Project Status";
+
+function loadTitle() {
+  const t = localStorage.getItem(TITLE_KEY) || DEFAULT_TITLE;
+  document.getElementById('app-title').textContent = t;
+  document.title = t;
+}
+
+function startTitleEdit() {
+  const titleEl = document.getElementById('app-title');
+  const current = titleEl.textContent;
+  const wrap    = titleEl.parentElement;
+
+  const input = document.createElement('input');
+  input.className = 'app-title-input';
+  input.value     = current;
+
+  titleEl.replaceWith(input);
+  wrap.querySelector('.btn-title-edit').style.display = 'none';
+  input.focus();
+  input.select();
+
+  function commit() {
+    const val = input.value.trim() || DEFAULT_TITLE;
+    localStorage.setItem(TITLE_KEY, val);
+    document.title = val;
+    const newTitle = document.createElement('div');
+    newTitle.className = 'app-title';
+    newTitle.id        = 'app-title';
+    newTitle.textContent = val;
+    input.replaceWith(newTitle);
+    wrap.querySelector('.btn-title-edit').style.display = '';
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter')  commit();
+    if (e.key === 'Escape') { input.value = current; commit(); }
+  });
+  input.addEventListener('blur', commit);
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+load();
+loadTitle();
+render();
+</script>
+</body>
+</html>
